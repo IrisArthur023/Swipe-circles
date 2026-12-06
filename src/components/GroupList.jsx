@@ -1,6 +1,11 @@
 import GroupCard from './GroupCard.jsx';
 
-export default function GroupList({ groups }) {
+export default function GroupList({
+  groups,
+  onTogglePaid,
+  onAddMember,
+  onRemoveMember,
+}) {
   if (!groups || groups.length === 0) {
     return (
       <section
@@ -11,7 +16,7 @@ export default function GroupList({ groups }) {
           No susu groups found
         </h2>
         <p className="mt-2 text-sm text-slate-600">
-          There are currently no savings groups to display. Add a circle to begin tracking contributions.
+          There are currently no savings groups to display. Reset to sample data to restore the starter circles.
         </p>
       </section>
     );
@@ -24,7 +29,13 @@ export default function GroupList({ groups }) {
       className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3"
     >
       {groups.map((group) => (
-        <GroupCard key={group.id} group={group} />
+        <GroupCard
+          key={group.id}
+          group={group}
+          onTogglePaid={onTogglePaid}
+          onAddMember={onAddMember}
+          onRemoveMember={onRemoveMember}
+        />
       ))}
     </section>
   );

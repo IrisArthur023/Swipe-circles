@@ -1,23 +1,220 @@
+import { useEffect, useState } from 'react';
+import { Route, Routes } from 'react-router-dom';
 import Header from './components/Header.jsx';
-import GroupList from './components/GroupList.jsx';
-import { groups } from './data/groups.js';
+import HomePage from './pages/HomePage.jsx';
+import GroupsPage from './pages/GroupsPage.jsx';
+import GroupDetailPage from './pages/GroupDetailPage.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
+import {
+  clearSavedGroups,
+  isValidGroupsData,
+  loadSavedGroups,
+  saveGroups,
+} from './utils/storage.js';
 
 export default function App() {
+  const [groups, setGroups] = useState(() => loadSavedGroups() ?? []);
+  const [status, setStatus] = useState(() =>
+    loadSavedGroups() ? 'success' : 'loading'
+  );
+  const [errorMessage, setErrorMessage] = useState('');
+  const [fetchRequest, setFetchRequest] = useState(() => ({
+    active: !loadSavedGroups(),
+    key: 0,
+  }));
+
+  useEffect(() => {
+    if (!fetchRequest.active) {
+      return undefined;
+    }
+
+    const controller = new AbortController();
+
+    async function fetchGroups() {
+      try {
+        const response = await fetch('/groups.json', {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error(`Could not load savings groups (HTTP ${response.status}).`);
+        }
+
+        const data = await response.json();
+        if (!isValidGroupsData(data)) {
+          throw new Error('The loaded groups file is not in the expected format.');
+        }
+
+        setGroups(data);
+        setStatus('success');
+        setErrorMessage('');
+        setFetchRequest((prev) => ({ ...prev, active: false }));
+      } catch (error) {
+        if (error.name === 'AbortError') {
+          return;
+        }
+        setStatus('error');
+        setErrorMessage(
+          error.message || 'Something went wrong while loading the savings groups.'
+        );
+      }
+    }
+
+    fetchGroups();
+
+    return () => {
+      controller.abort();
+    };
+  }, [fetchRequest]);
+
+  useEffect(() => {
+    if (status === 'success') {
+      saveGroups(groups);
+    }
+  }, [groups, status]);
+
+  function handleTogglePaid(groupId, memberId) {
+    setGroups((prevGroups) =>
+      prevGroups.map((group) => {
+        if (group.id !== groupId) return group;
+        return {
+          ...group,
+          members: group.members.map((member) =>
+            member.id === memberId
+              ? { ...member, paid: !member.paid }
+              : member
+          ),
+        };
+      })
+    );
+  }
+
+  function handleAddMember(groupId, memberName) {
+    const newMember = {
+      id: `member-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: memberName,
+      paid: false,
+    };
+
+    setGroups((prevGroups) =>
+      prevGroups.map((group) =>
+        group.id === groupId
+          ? { ...group, members: [...group.members, newMember] }
+          : group
+      )
+    );
+  }
+
+  function handleRemoveMember(groupId, memberId) {
+    setGroups((prevGroups) =>
+      prevGroups.map((group) =>
+        group.id === groupId
+          ? {
+              ...group,
+              members: group.members.filter((member) => member.id !== memberId),
+            }
+          : group
+      )
+    );
+  }
+
+  function handleRetry() {
+    setStatus('loading');
+    setErrorMessage('');
+    setFetchRequest((prev) => ({ active: true, key: prev.key + 1 }));
+  }
+
+  function handleResetSampleData() {
+    clearSavedGroups();
+    setStatus('loading');
+    setErrorMessage('');
+    setFetchRequest((prev) => ({ active: true, key: prev.key + 1 }));
+  }
+
   return (
     <div id="top" className="min-h-screen bg-[#f8f9fa] text-slate-900">
-      <Header />
+      <Header onResetSampleData={handleResetSampleData} />
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-        <div className="mb-8 max-w-2xl">
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl [text-wrap:balance]">
-            Active Swipe Circles
-          </h1>
-          <p className="mt-2 text-base leading-relaxed text-slate-600">
-            Track regular member contributions in cedis (GH₵) and review who has paid for the current collection round.
-          </p>
-        </div>
+        {status === 'loading' && (
+          <section
+            role="status"
+            aria-live="polite"
+            className="space-y-6"
+          >
+            <p className="text-sm font-medium text-slate-600">
+              Loading savings groups...
+            </p>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+              {[1, 2, 3].map((slot) => (
+                <div
+                  key={slot}
+                  aria-hidden="true"
+                  className="h-80 animate-pulse rounded-xl border border-slate-200 bg-white p-6"
+                >
+                  <div className="h-5 w-2/3 rounded bg-slate-200" />
+                  <div className="mt-3 h-4 w-1/2 rounded bg-slate-100" />
+                  <div className="mt-6 h-2 w-full rounded bg-slate-100" />
+                  <div className="mt-6 space-y-3">
+                    <div className="h-8 rounded bg-slate-100" />
+                    <div className="h-8 rounded bg-slate-100" />
+                    <div className="h-8 rounded bg-slate-100" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
-        <GroupList groups={groups} />
+        {status === 'error' && (
+          <section
+            role="alert"
+            className="mx-auto max-w-xl rounded-xl border border-rose-200 bg-white px-6 py-10 text-center"
+          >
+            <h1 className="text-lg font-semibold text-slate-900">
+              Unable to load savings groups
+            </h1>
+            <p className="mt-2 text-sm text-slate-600">{errorMessage}</p>
+            <div className="mt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="inline-flex min-h-[44px] items-center rounded-lg bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-emerald-900"
+              >
+                Try again
+              </button>
+            </div>
+          </section>
+        )}
+
+        {status === 'success' && (
+          <Routes>
+            <Route path="/" element={<HomePage groups={groups} />} />
+            <Route
+              path="/groups"
+              element={
+                <GroupsPage
+                  groups={groups}
+                  onTogglePaid={handleTogglePaid}
+                  onAddMember={handleAddMember}
+                  onRemoveMember={handleRemoveMember}
+                />
+              }
+            />
+            <Route
+              path="/groups/:id"
+              element={
+                <GroupDetailPage
+                  groups={groups}
+                  onTogglePaid={handleTogglePaid}
+                  onAddMember={handleAddMember}
+                  onRemoveMember={handleRemoveMember}
+                />
+              }
+            />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        )}
       </main>
     </div>
   );
