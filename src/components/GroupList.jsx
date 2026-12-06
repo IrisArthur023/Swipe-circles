@@ -5,6 +5,7 @@ export default function GroupList({
   onTogglePaid,
   onAddMember,
   onRemoveMember,
+  onResetSampleData,
 }) {
   if (!groups || groups.length === 0) {
     return (
@@ -18,6 +19,17 @@ export default function GroupList({
         <p className="mt-2 text-sm text-slate-600">
           There are currently no savings groups to display. Reset to sample data to restore the starter circles.
         </p>
+        {onResetSampleData && (
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              onClick={onResetSampleData}
+              className="inline-flex min-h-[44px] items-center rounded-lg bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-emerald-900"
+            >
+              Reset to sample data
+            </button>
+          </div>
+        )}
       </section>
     );
   }

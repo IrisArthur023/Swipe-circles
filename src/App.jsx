@@ -131,6 +131,10 @@ export default function App() {
     setFetchRequest((prev) => ({ active: true, key: prev.key + 1 }));
   }
 
+  function handleClearDemoData() {
+    setGroups([]);
+  }
+
   return (
     <div id="top" className="min-h-screen bg-[#f8f9fa] text-slate-900">
       <Header onResetSampleData={handleResetSampleData} />
@@ -198,6 +202,8 @@ export default function App() {
                   onTogglePaid={handleTogglePaid}
                   onAddMember={handleAddMember}
                   onRemoveMember={handleRemoveMember}
+                  onClearDemoData={handleClearDemoData}
+                  onResetSampleData={handleResetSampleData}
                 />
               }
             />
