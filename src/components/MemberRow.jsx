@@ -1,4 +1,7 @@
-export default function MemberRow({ member, onTogglePaid, onRemoveMember }) {
+import { useGroups } from '../context/GroupsContext.jsx';
+
+export default function MemberRow({ groupId, member }) {
+  const { togglePaid, removeMember } = useGroups();
   const isPaid = member.paid;
 
   return (
@@ -8,7 +11,7 @@ export default function MemberRow({ member, onTogglePaid, onRemoveMember }) {
       <div className="flex items-center gap-2 shrink-0">
         <button
           type="button"
-          onClick={onTogglePaid}
+          onClick={() => togglePaid(groupId, member.id)}
           aria-pressed={isPaid}
           aria-label={
             isPaid
@@ -52,7 +55,7 @@ export default function MemberRow({ member, onTogglePaid, onRemoveMember }) {
 
         <button
           type="button"
-          onClick={onRemoveMember}
+          onClick={() => removeMember(groupId, member.id)}
           aria-label={`Remove ${member.name}`}
           title={`Remove ${member.name}`}
           className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-transparent text-slate-500 transition-colors duration-150 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"

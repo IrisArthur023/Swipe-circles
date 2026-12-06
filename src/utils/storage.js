@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'swipe_susu_groups_v1';
+export const STORAGE_KEY = 'swipe_susu_groups_v1';
 
 export function isValidGroupsData(data) {
   if (!Array.isArray(data)) return false;

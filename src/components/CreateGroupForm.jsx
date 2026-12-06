@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useGroups } from '../context/GroupsContext.jsx';
 import Field from './Field.jsx';
 import { validateCreateGroup } from '../utils/validation.js';
 
@@ -15,7 +16,8 @@ const FREQUENCY_OPTIONS = [
   { value: 'Monthly', label: 'Monthly' },
 ];
 
-export default function CreateGroupForm({ onCreateGroup }) {
+export default function CreateGroupForm() {
+  const { createGroup } = useGroups();
   const [values, setValues] = useState(INITIAL_VALUES);
   const [errors, setErrors] = useState({});
   const navigate = useNavigate();
@@ -41,7 +43,7 @@ export default function CreateGroupForm({ onCreateGroup }) {
       return;
     }
 
-    const newGroup = onCreateGroup(values);
+    const newGroup = createGroup(values);
     setValues(INITIAL_VALUES);
     setErrors({});
     navigate(`/groups/${newGroup.id}`);

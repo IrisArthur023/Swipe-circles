@@ -1,15 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useGroups } from '../context/GroupsContext.jsx';
 import MemberRow from './MemberRow.jsx';
 import { formatCedis } from '../utils/currency.js';
 
-export default function GroupCard({
-  group,
-  onTogglePaid,
-  onAddMember,
-  onRemoveMember,
-  showDetailLink = true,
-}) {
+export default function GroupCard({ group, showDetailLink = true }) {
+  const { addMember } = useGroups();
   const [newMemberName, setNewMemberName] = useState('');
   const [inputError, setInputError] = useState('');
 
@@ -29,7 +25,7 @@ export default function GroupCard({
       return;
     }
 
-    onAddMember(group.id, trimmedName);
+    addMember(group.id, trimmedName);
     setNewMemberName('');
     setInputError('');
   }
@@ -133,9 +129,8 @@ export default function GroupCard({
             {group.members.map((member) => (
               <MemberRow
                 key={member.id}
+                groupId={group.id}
                 member={member}
-                onTogglePaid={() => onTogglePaid(group.id, member.id)}
-                onRemoveMember={() => onRemoveMember(group.id, member.id)}
               />
             ))}
           </ul>

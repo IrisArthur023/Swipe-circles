@@ -1,16 +1,12 @@
 import { Link, useParams } from 'react-router-dom';
+import { useGroups } from '../context/GroupsContext.jsx';
 import GroupCard from '../components/GroupCard.jsx';
 import RecordContributionForm from '../components/RecordContributionForm.jsx';
 import { formatCedis } from '../utils/currency.js';
 
-export default function GroupDetailPage({
-  groups,
-  onTogglePaid,
-  onAddMember,
-  onRemoveMember,
-  onRecordContribution,
-}) {
+export default function GroupDetailPage() {
   const { id } = useParams();
+  const { groups } = useGroups();
   const group = groups.find((item) => item.id === id);
 
   if (!group) {
@@ -57,13 +53,7 @@ export default function GroupDetailPage({
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         <div className="space-y-6 lg:col-span-7">
-          <GroupCard
-            group={group}
-            onTogglePaid={onTogglePaid}
-            onAddMember={onAddMember}
-            onRemoveMember={onRemoveMember}
-            showDetailLink={false}
-          />
+          <GroupCard group={group} showDetailLink={false} />
 
           <section
             aria-labelledby="recorded-contributions-heading"
@@ -105,10 +95,7 @@ export default function GroupDetailPage({
         </div>
 
         <div className="space-y-6 lg:col-span-5">
-          <RecordContributionForm
-            group={group}
-            onRecordContribution={onRecordContribution}
-          />
+          <RecordContributionForm group={group} />
 
           <aside className="rounded-xl border border-slate-200 bg-white p-6">
             <h2 className="text-base font-semibold tracking-tight text-slate-900">

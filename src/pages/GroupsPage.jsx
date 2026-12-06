@@ -1,15 +1,10 @@
+import { useGroups } from '../context/GroupsContext.jsx';
 import CreateGroupForm from '../components/CreateGroupForm.jsx';
 import GroupList from '../components/GroupList.jsx';
 
-export default function GroupsPage({
-  groups,
-  onCreateGroup,
-  onTogglePaid,
-  onAddMember,
-  onRemoveMember,
-  onClearDemoData,
-  onResetSampleData,
-}) {
+export default function GroupsPage() {
+  const { groups, clearDemoData } = useGroups();
+
   return (
     <div>
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -25,7 +20,7 @@ export default function GroupsPage({
         {groups.length > 0 && (
           <button
             type="button"
-            onClick={onClearDemoData}
+            onClick={clearDemoData}
             className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-rose-700 whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-rose-50"
           >
             Clear demo data
@@ -33,15 +28,9 @@ export default function GroupsPage({
         )}
       </div>
 
-      <CreateGroupForm onCreateGroup={onCreateGroup} />
+      <CreateGroupForm />
 
-      <GroupList
-        groups={groups}
-        onTogglePaid={onTogglePaid}
-        onAddMember={onAddMember}
-        onRemoveMember={onRemoveMember}
-        onResetSampleData={onResetSampleData}
-      />
+      <GroupList />
     </div>
   );
 }

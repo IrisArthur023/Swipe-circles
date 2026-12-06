@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useGroups } from '../context/GroupsContext.jsx';
 import Field from './Field.jsx';
 import {
   getTodayDateString,
@@ -11,10 +12,8 @@ const INITIAL_VALUES = {
   date: '',
 };
 
-export default function RecordContributionForm({
-  group,
-  onRecordContribution,
-}) {
+export default function RecordContributionForm({ group }) {
+  const { recordContribution } = useGroups();
   const [values, setValues] = useState(INITIAL_VALUES);
   const [errors, setErrors] = useState({});
   const [successMessage, setSuccessMessage] = useState('');
@@ -51,7 +50,7 @@ export default function RecordContributionForm({
       return;
     }
 
-    onRecordContribution(group.id, {
+    recordContribution(group.id, {
       memberId: values.memberId,
       amount: Number(values.amount),
       date: values.date,

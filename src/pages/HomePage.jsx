@@ -1,16 +1,12 @@
 import { Link } from 'react-router-dom';
+import { useGroups } from '../context/GroupsContext.jsx';
 import { formatCedis } from '../utils/currency.js';
 
-export default function HomePage({ groups }) {
+export default function HomePage() {
+  const { groups, totalCollected } = useGroups();
+
   const totalCircles = groups.length;
   const totalMembers = groups.reduce((sum, group) => sum + group.members.length, 0);
-  const totalCollected = groups.reduce(
-    (sum, group) =>
-      sum +
-      group.members.filter((member) => member.paid).length *
-        group.contributionAmount,
-    0
-  );
   const totalDue = groups.reduce(
     (sum, group) =>
       sum +

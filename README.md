@@ -4,10 +4,10 @@ Swipe is a React web application for managing Ghanaian **susu** savings circles�
 
 ## What the app does
 
-- Loads initial savings circles from `public/groups.json` using `fetch` inside `useEffect`, with loading, error (with a **Try again** button), and success states.
-- Persists created groups, recorded contributions, member payment status changes, added members, and removed members in `localStorage` across page refreshes, with corrupted-data recovery, **Clear demo data**, and **Reset to sample data** controls.
+- Manages shared circle state and actions in `GroupsContext` / `GroupsProvider`, accessed via `useGroups()` without prop drilling, and displays total contributions collected in a Header badge.
+- Loads starter circles from `public/groups.json` via `useFetch` when nothing is saved in `localStorage` (using `useLocalStorage`), with loading, error (with **Try again**), corrupted-data recovery, **Clear demo data**, and **Reset to sample data** support.
 - Validates group creation and contribution recording with standalone plain validation functions, controlled `values` objects, and a reusable `Field` component displaying errors below each input.
-- Derives progress counts (for example, `2 of 4 members paid`) and `GH₵` collected / still due totals directly from React state during render.
+- Derives progress counts (for example, `2 of 4 members paid`) and `GH₵` collected / still due totals directly from state during render.
 - Provides accessible **Paid** / **Pending** toggle buttons (differentiated by icon shape, text, and color), member addition, and member removal using immutable array and object updates.
 - Supports multi-page navigation with React Router and a `NavLink` navbar showing the active route.
 
@@ -42,6 +42,11 @@ susu-circle/
     ├── main.jsx
     ├── index.css
     ├── App.jsx
+    ├── context/
+    │   └── GroupsContext.jsx
+    ├── hooks/
+    │   ├── useFetch.js
+    │   └── useLocalStorage.js
     ├── utils/
     │   ├── currency.js
     │   ├── storage.js
