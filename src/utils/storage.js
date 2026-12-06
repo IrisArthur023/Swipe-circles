@@ -12,6 +12,7 @@ export function isValidGroupsData(data) {
       typeof group.contributionAmount === 'number' &&
       Number.isFinite(group.contributionAmount) &&
       typeof group.frequency === 'string' &&
+      (group.startDate === undefined || typeof group.startDate === 'string') &&
       Array.isArray(group.members) &&
       group.members.every(
         (member) =>
@@ -20,7 +21,20 @@ export function isValidGroupsData(data) {
           typeof member.id === 'string' &&
           typeof member.name === 'string' &&
           typeof member.paid === 'boolean'
-      )
+      ) &&
+      (group.contributions === undefined ||
+        (Array.isArray(group.contributions) &&
+          group.contributions.every(
+            (entry) =>
+              entry &&
+              typeof entry === 'object' &&
+              typeof entry.id === 'string' &&
+              typeof entry.memberId === 'string' &&
+              typeof entry.memberName === 'string' &&
+              typeof entry.amount === 'number' &&
+              Number.isFinite(entry.amount) &&
+              typeof entry.date === 'string'
+          )))
   );
 }
 

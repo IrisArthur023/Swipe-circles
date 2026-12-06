@@ -67,6 +67,12 @@ export default function GroupCard({
           </span>
           <span aria-hidden="true">·</span>
           <span>{group.frequency}</span>
+          {group.startDate && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">Starts {group.startDate}</span>
+            </>
+          )}
           <span aria-hidden="true">·</span>
           <span className="tabular-nums">
             {totalMembers} {totalMembers === 1 ? 'member' : 'members'}

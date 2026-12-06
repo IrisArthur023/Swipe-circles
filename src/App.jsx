@@ -12,6 +12,22 @@ import {
   saveGroups,
 } from './utils/storage.js';
 
+function createGroupId(name, existingGroups) {
+  const baseSlug =
+    name
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'group';
+
+  const exists = existingGroups.some((group) => group.id === baseSlug);
+  if (!exists) {
+    return baseSlug;
+  }
+
+  return `${baseSlug}-${Date.now().toString(36).slice(-4)}`;
+}
+
 export default function App() {
   const [groups, setGroups] = useState(() => loadSavedGroups() ?? []);
   const [status, setStatus] = useState(() =>
@@ -72,6 +88,50 @@ export default function App() {
       saveGroups(groups);
     }
   }, [groups, status]);
+
+  function handleCreateGroup(formValues) {
+    const newGroup = {
+      id: createGroupId(formValues.name, groups),
+      name: formValues.name.trim(),
+      contributionAmount: Number(formValues.contributionAmount),
+      frequency: formValues.frequency,
+      startDate: formValues.startDate,
+      members: [],
+      contributions: [],
+    };
+
+    setGroups((prevGroups) => [...prevGroups, newGroup]);
+    return newGroup;
+  }
+
+  function handleRecordContribution(groupId, contribution) {
+    setGroups((prevGroups) =>
+      prevGroups.map((group) => {
+        if (group.id !== groupId) return group;
+
+        const targetMember = group.members.find(
+          (member) => member.id === contribution.memberId
+        );
+        if (!targetMember) return group;
+
+        const newContribution = {
+          id: `contrib-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          memberId: targetMember.id,
+          memberName: targetMember.name,
+          amount: contribution.amount,
+          date: contribution.date,
+        };
+
+        return {
+          ...group,
+          members: group.members.map((member) =>
+            member.id === targetMember.id ? { ...member, paid: true } : member
+          ),
+          contributions: [newContribution, ...(group.contributions ?? [])],
+        };
+      })
+    );
+  }
 
   function handleTogglePaid(groupId, memberId) {
     setGroups((prevGroups) =>
@@ -199,6 +259,7 @@ export default function App() {
               element={
                 <GroupsPage
                   groups={groups}
+                  onCreateGroup={handleCreateGroup}
                   onTogglePaid={handleTogglePaid}
                   onAddMember={handleAddMember}
                   onRemoveMember={handleRemoveMember}
@@ -215,6 +276,7 @@ export default function App() {
                   onTogglePaid={handleTogglePaid}
                   onAddMember={handleAddMember}
                   onRemoveMember={handleRemoveMember}
+                  onRecordContribution={handleRecordContribution}
                 />
               }
             />

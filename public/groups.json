@@ -4,6 +4,7 @@
     "name": "Makola Market Traders",
     "contributionAmount": 250,
     "frequency": "Weekly",
+    "startDate": "2026-01-05",
     "members": [
       { "id": "mt-1", "name": "Akosua Mensah", "paid": true },
       { "id": "mt-2", "name": "Kwame Boateng", "paid": true },
@@ -16,6 +17,7 @@
     "name": "Osu Teachers Circle",
     "contributionAmount": 500,
     "frequency": "Monthly",
+    "startDate": "2026-02-01",
     "members": [
       { "id": "ot-1", "name": "Efua Appiah", "paid": true },
       { "id": "ot-2", "name": "Yaw Amoako", "paid": false },
@@ -28,6 +30,7 @@
     "name": "Dansoman Youth Fund",
     "contributionAmount": 150,
     "frequency": "Bi-weekly",
+    "startDate": "2026-03-01",
     "members": [
       { "id": "dy-1", "name": "Ama Bonsu", "paid": false },
       { "id": "dy-2", "name": "Kwabena Sarpong", "paid": false },

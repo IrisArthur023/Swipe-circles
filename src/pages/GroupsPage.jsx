@@ -1,7 +1,9 @@
+import CreateGroupForm from '../components/CreateGroupForm.jsx';
 import GroupList from '../components/GroupList.jsx';
 
 export default function GroupsPage({
   groups,
+  onCreateGroup,
   onTogglePaid,
   onAddMember,
   onRemoveMember,
@@ -16,7 +18,7 @@ export default function GroupsPage({
             All Swipe Groups
           </h1>
           <p className="mt-2 text-base leading-relaxed text-slate-600">
-            Mark member contributions as paid or pending, add new participants, or open an individual circle to inspect its round totals.
+            Create a new savings circle, mark member contributions as paid or pending, or open a circle to record payments.
           </p>
         </div>
 
@@ -30,6 +32,8 @@ export default function GroupsPage({
           </button>
         )}
       </div>
+
+      <CreateGroupForm onCreateGroup={onCreateGroup} />
 
       <GroupList
         groups={groups}
