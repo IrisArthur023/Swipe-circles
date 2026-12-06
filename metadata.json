@@ -1,0 +1,6 @@
+{
+  "name": "Susu Circle",
+  "description": "A community savings group tracker for managing Ghanaian susu circles, member contributions in cedis, and payout cycles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
